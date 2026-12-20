@@ -1,0 +1,19 @@
+name: n17-dismiss
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        required: true
+permissions:
+  pull-requests: write
+jobs:
+  dismiss:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr_number }}
+        run: |
+          review_id=$(gh api repos/${{ github.repository }}/pulls/$PR/reviews --jq '[.[] | select(.state=="APPROVED")] | last | .id')
+          echo "review_id=$review_id"
+          gh api --method PUT repos/${{ github.repository }}/pulls/$PR/reviews/$review_id/dismissals -f message=LAB-DUMMY-MARKER-N17-DISMISS -i | head -20
